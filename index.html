@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en" data-theme="rose">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#db2777" id="meta-theme-color" />
+    <title>JC Report Studio &bull; Mobile &amp; Legal Print</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style id="dynamic-page-style">
+      @page {
+        size: legal landscape;
+        margin: 7mm;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Header (Hidden when printing) -->
+    <header class="toolbar no-print">
+      <div class="toolbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">JC Report Studio</h1>
+            <p class="brand-subtitle">
+              <span id="active-cycle-label">JC-8 2026-2027</span> &bull; Saved on phone
+            </p>
+          </div>
+        </div>
+
+        <!-- Theme Picker + Cycles Menu -->
+        <div class="header-right">
+          <div class="theme-dots" role="group" aria-label="Choose color theme">
+            <button type="button" class="theme-dot dot-rose active" data-theme-choice="rose" title="Blossom Rose" aria-label="Blossom Rose theme"></button>
+            <button type="button" class="theme-dot dot-lavender" data-theme-choice="lavender" title="Lavender Mist" aria-label="Lavender Mist theme"></button>
+            <button type="button" class="theme-dot dot-mint" data-theme-choice="mint" title="Sage Mint" aria-label="Sage Mint theme"></button>
+            <button type="button" class="theme-dot dot-peach" data-theme-choice="peach" title="Peach Sunset" aria-label="Peach Sunset theme"></button>
+          </div>
+
+          <div class="dropdown-wrap">
+            <button type="button" id="btn-cycles" class="btn btn-secondary btn-sm">
+              Cycles (<span id="cycles-count">1</span>) &#9662;
+            </button>
+            <div id="cycles-menu" class="dropdown-menu hidden">
+              <div class="dropdown-header">
+                <span>Saved Cycles</span>
+                <button type="button" id="btn-new-cycle" class="btn-mini">+ New Blank</button>
+              </div>
+              <div id="cycles-list" class="cycles-list"></div>
+              <div class="dropdown-footer">
+                <button type="button" id="btn-export-json" class="btn-outline">Export Backup</button>
+                <button type="button" id="btn-import-json" class="btn-outline">Restore Backup</button>
+                <button type="button" id="btn-load-sample" class="btn-subtle full-span">
+                  Load Sample (JC-8 Photo Data)
+                </button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="import-file-input" accept="application/json" hidden />
+        </div>
+      </div>
+
+      <!-- Segmented Mode Bar -->
+      <div class="subbar">
+        <div class="mode-tabs" role="tablist" aria-label="View mode">
+          <button type="button" id="tab-edit" class="tab-btn active" role="tab" aria-selected="true">
+            Fill Entries
+          </button>
+          <button type="button" id="tab-preview" class="tab-btn" role="tab" aria-selected="false">
+            Legal Print Preview
+          </button>
+        </div>
+
+        <!-- Desktop Quick Export Buttons -->
+        <div class="desktop-exports">
+          <select id="paper-size-select" class="select-input" aria-label="Paper size">
+            <option value="legal">Legal Landscape (8.5&times;14&quot;)</option>
+            <option value="A4">A4 Landscape</option>
+          </select>
+          <button type="button" id="btn-dl-excel" class="btn btn-excel btn-sm">
+            Download Excel (.xlsx)
+          </button>
+          <button type="button" id="btn-dl-pdf" class="btn btn-pdf btn-sm">
+            Download PDF (Legal)
+          </button>
+          <button type="button" id="btn-print" class="btn btn-primary btn-sm">
+            Print
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-wrap">
+      <!-- Editor View -->
+      <div id="editor-view" class="no-print">
+        <!-- Hero Summary + Progress -->
+        <section class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-eyebrow">Cycle Progress</div>
+              <div class="hero-progress-text">
+                <strong id="progress-count">0</strong> of 28 days entered
+              </div>
+            </div>
+            <div class="hero-pill" id="hero-cycle-badge">Legal Landscape Ready</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-bar" style="width: 0%"></div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Grand Total Expense</div>
+              <div id="kpi-expense" class="kpi-value">&#8377;0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Secondary Sales</div>
+              <div id="kpi-sales" class="kpi-value kpi-accent-2">&#8377;0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Calls</div>
+              <div id="kpi-calls" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Productive Calls</div>
+              <div id="kpi-productive" class="kpi-value kpi-accent-1">0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Collapsible Section 1: Report Header & Defaults -->
+        <details class="card accordion-card" id="header-details">
+          <summary class="accordion-summary">
+            <div>
+              <div class="acc-title">1. Report Header &amp; Defaults</div>
+              <div class="acc-sub" id="header-summary-text">ISR &bull; AIZAWL &bull; JC-8 2026-2027</div>
+            </div>
+            <span class="acc-chevron" aria-hidden="true">&#9662;</span>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="form-grid">
+              <label class="field">
+                <span>Name</span>
+                <input type="text" id="hdr-name" placeholder="JOHN DOE" />
+              </label>
+              <label class="field">
+                <span>Month / Cycle Label</span>
+                <input type="text" id="hdr-monthLabel" placeholder="JC-8  2026-2027" />
+              </label>
+              <label class="field">
+                <span>Cycle Start Date (auto-fills 28 days)</span>
+                <input type="date" id="hdr-startDate" />
+              </label>
+              <label class="field">
+                <span>Designation</span>
+                <input type="text" id="hdr-designation" />
+              </label>
+              <label class="field">
+                <span>Branch</span>
+                <input type="text" id="hdr-branch" />
+              </label>
+              <label class="field">
+                <span>Headquarter</span>
+                <input type="text" id="hdr-headquarter" />
+              </label>
+              <label class="field">
+                <span>Grade</span>
+                <input type="text" id="hdr-grade" />
+              </label>
+              <label class="field">
+                <span>Sales Code No.</span>
+                <input type="text" id="hdr-salesCodeNo" />
+              </label>
+              <label class="field">
+                <span>For SO / SSO / PSR</span>
+                <input type="text" id="hdr-forRole" />
+              </label>
+            </div>
+
+            <div class="defaults-bar">
+              <label class="inline-field">
+                <span>Default Mode</span>
+                <input type="text" id="hdr-defaultMode" />
+              </label>
+              <label class="inline-field">
+                <span>Default From</span>
+                <input type="text" id="hdr-defaultFrom" />
+              </label>
+              <label class="inline-field">
+                <span>Default Allowance</span>
+                <input type="number" inputmode="numeric" id="hdr-defaultAllowance" />
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="hdr-autoFillAllowance" />
+                <span>Auto-fill allowance when locality is tapped/entered</span>
+              </label>
+              <button type="button" id="btn-apply-defaults" class="btn btn-secondary btn-sm">
+                Apply Mode &amp; From to All 28 Days
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Section 2: Daily Entries (Mobile Cards on Phones, Table on Wide Screens) -->
+        <section class="card days-section">
+          <div class="section-head">
+            <div>
+              <h2>2. Daily Entries (28 Days)</h2>
+              <p class="helper-text">Tap a day card to enter beat, allowance, calls &amp; sales.</p>
+            </div>
+            <button type="button" id="btn-toggle-extra" class="btn btn-secondary btn-sm desktop-only-btn">
+              Show Extra Columns
+            </button>
+          </div>
+
+          <datalist id="localities-list">
+            <option value="Kulikawn"></option>
+            <option value="Bawngkawn"></option>
+            <option value="Khatla"></option>
+            <option value="Zemabawk"></option>
+            <option value="Bethlehem"></option>
+            <option value="Vaivakawn"></option>
+            <option value="Chanmari"></option>
+            <option value="Ramhlun"></option>
+            <option value="Dawrpui"></option>
+            <option value="Sunday"></option>
+            <option value="Holiday"></option>
+            <option value="Leave"></option>
+          </datalist>
+
+          <!-- Mobile Accordion Day Cards -->
+          <div id="mobile-day-cards" class="mobile-cards"></div>
+
+          <!-- Desktop / Tablet Full Table -->
+          <div class="table-scroll desktop-table-wrap">
+            <table class="entry-table" id="entry-table">
+              <thead>
+                <tr>
+                  <th class="text-center">#</th>
+                  <th>Date</th>
+                  <th>Mode</th>
+                  <th>From</th>
+                  <th class="extra-col hidden">Dep Time</th>
+                  <th class="extra-col hidden">To</th>
+                  <th class="extra-col hidden">Arr Date</th>
+                  <th class="extra-col hidden">Arr Time</th>
+                  <th class="extra-col hidden">Dist (km)</th>
+                  <th class="min-w-loc">Worked At</th>
+                  <th class="extra-col hidden">Night Halt</th>
+                  <th class="extra-col hidden">Fooding</th>
+                  <th>Allowance</th>
+                  <th class="extra-col hidden">Hotel</th>
+                  <th>Stat/Xerox</th>
+                  <th>Other/Mobile</th>
+                  <th class="text-right">Row Total</th>
+                  <th class="text-center">Calls</th>
+                  <th class="text-center">Prod. Calls</th>
+                  <th class="text-right">Secondary Sales</th>
+                  <th class="text-center">Clear</th>
+                </tr>
+              </thead>
+              <tbody id="entry-tbody"></tbody>
+              <tfoot>
+                <tr>
+                  <td id="entry-tfoot-label" colspan="8" class="text-right">TOTALS:</td>
+                  <td id="tfoot-expense" class="text-right tabular">0</td>
+                  <td id="tfoot-calls" class="text-center tabular">0</td>
+                  <td id="tfoot-productive" class="text-center tabular">0</td>
+                  <td id="tfoot-sales" class="text-right tabular">0.00</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <!-- Collapsible Section 3: Leave & Monthly Sales Footer -->
+        <details class="card accordion-card">
+          <summary class="accordion-summary">
+            <div>
+              <div class="acc-title">3. Leave &amp; Monthly Sales Footer (Optional)</div>
+              <div class="acc-sub">Leave availed, cumulative leave, primary &amp; PJP amount</div>
+            </div>
+            <span class="acc-chevron" aria-hidden="true">&#9662;</span>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="footer-grid">
+              <div class="subcard">
+                <div class="subcard-title">
+                  Leave Availed During Month (Total: <span id="lbl-leave-month-total">0</span>)
+                </div>
+                <div class="triple-grid">
+                  <label class="mini-field">CL <input type="number" inputmode="numeric" id="ftr-lm-cl" /></label>
+                  <label class="mini-field">PL <input type="number" inputmode="numeric" id="ftr-lm-pl" /></label>
+                  <label class="mini-field">ML <input type="number" inputmode="numeric" id="ftr-lm-ml" /></label>
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard-title">
+                  Cumulative Leave (Total: <span id="lbl-leave-cum-total">0</span>)
+                </div>
+                <div class="triple-grid">
+                  <label class="mini-field">CL <input type="number" inputmode="numeric" id="ftr-lc-cl" /></label>
+                  <label class="mini-field">PL <input type="number" inputmode="numeric" id="ftr-lc-pl" /></label>
+                  <label class="mini-field">ML <input type="number" inputmode="numeric" id="ftr-lc-ml" /></label>
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard-title flex-between">
+                  <span>During Month&apos;s Sales</span>
+                  <label class="checkbox-mini">
+                    <input type="checkbox" id="ftr-syncSecondary" /> Auto-sync Sec.
+                  </label>
+                </div>
+                <div class="double-grid">
+                  <label class="mini-field">PRIMARY <input type="text" id="ftr-sl-primary" /></label>
+                  <label class="mini-field">SECONDARY <input type="text" id="ftr-sl-secondary" /></label>
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard-title">PJP Amount &amp; Month Sales (Right)</div>
+                <div class="double-grid">
+                  <label class="mini-field">PRIMARY <input type="text" id="ftr-sr-primary" /></label>
+                  <label class="mini-field">SECONDARY <input type="text" id="ftr-sr-secondary" /></label>
+                  <label class="mini-field full-span">
+                    AS PER APPROVED PJP AMOUNT
+                    <input type="text" id="ftr-pjp" placeholder="Optional" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Print Preview Banner (visible only in Preview mode on screen) -->
+      <div id="preview-banner" class="preview-banner no-print hidden">
+        <div class="preview-banner-text">
+          <strong>Legal Size Landscape (8.5&times;14&quot;) Preview</strong>
+          <span>Download Excel or PDF directly below, or tap Print.</span>
+        </div>
+        <div class="preview-banner-actions">
+          <button type="button" id="btn-fit-preview" class="btn btn-secondary btn-sm">
+            Fit to Phone
+          </button>
+          <button type="button" id="btn-print-banner" class="btn btn-primary btn-sm">
+            Print
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Sheet (Visible in Preview mode on screen, and ALWAYS visible when printing) -->
+      <div id="print-sheet-wrapper" class="print-wrapper hidden-on-screen">
+        <div id="print-zoom-stage" class="print-zoom-stage">
+          <div id="printable-sheet" class="print-sheet"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Sticky Bottom Action Bar (Hidden on desktop & when printing) -->
+    <nav class="mobile-bottom-bar no-print" aria-label="Export actions">
+      <div class="bottom-summary">
+        <span class="bottom-lbl">Total</span>
+        <strong id="bottom-total">&#8377;0</strong>
+      </div>
+      <div class="bottom-buttons">
+        <button type="button" id="mob-dl-excel" class="btn btn-excel">
+          Excel
+        </button>
+        <button type="button" id="mob-dl-pdf" class="btn btn-pdf">
+          PDF (Legal)
+        </button>
+        <button type="button" id="mob-print" class="btn btn-primary">
+          Print
+        </button>
+      </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast no-print hidden" role="status" aria-live="polite"></div>
+
+    <script src="./xlsxExport.js"></script>
+    <script src="./pdfExport.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
