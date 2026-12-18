@@ -124,7 +124,7 @@
     // Row 4-5: Table Headers (26pt)
     var hdrH = 26;
     var halfH = 13;
-    var shade = '0.95';
+    var shade = undefined;
 
     drawBox(colX[0], curY, colW[0], hdrH, shade);
     drawText('MODE', colX[0], curY, colW[0], hdrH, { bold: true, size: 6.5 });

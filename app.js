@@ -198,8 +198,8 @@
   var mobileExtraDayOpen = {};
   var fitPreviewToPhone = true;
   var paperSize = localStorage.getItem(PAPER_KEY) === 'A4' ? 'A4' : 'legal';
-  var currentTheme = localStorage.getItem(THEME_KEY) || 'rose';
-  if (!THEME_META_COLORS[currentTheme]) currentTheme = 'rose';
+  var currentTheme = localStorage.getItem(THEME_KEY) || 'lavender';
+  if (!THEME_META_COLORS[currentTheme]) currentTheme = 'lavender';
 
   function getActiveReport() {
     for (var i = 0; i < reports.length; i++) {
@@ -279,7 +279,7 @@
   };
 
   function applyTheme(theme) {
-    currentTheme = THEME_META_COLORS[theme] ? theme : 'rose';
+    currentTheme = THEME_META_COLORS[theme] ? theme : 'lavender';
     document.documentElement.setAttribute('data-theme', currentTheme);
     var meta = document.getElementById('meta-theme-color');
     if (meta) meta.setAttribute('content', THEME_META_COLORS[currentTheme]);

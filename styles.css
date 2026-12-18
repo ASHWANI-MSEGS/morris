@@ -1031,7 +1031,7 @@ input:focus {
 }
 
 .print-sheet th {
-  background: #f1f5f9;
+  background: #ffffff;
   font-weight: 700;
   text-align: center;
 }
@@ -1048,7 +1048,7 @@ input:focus {
 .ps-right { text-align: right; font-variant-numeric: tabular-nums; }
 .ps-center { text-align: center; font-variant-numeric: tabular-nums; }
 .ps-bold { font-weight: 700; }
-.ps-shade { background: #f1f5f9; }
+.ps-shade { background: #ffffff; }
 
 /* Toast */
 .toast {
@@ -1226,8 +1226,6 @@ input:focus {
   }
   .print-sheet th,
   .ps-shade {
-    background: #f1f5f9 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    background: #ffffff !important;
   }
 }
